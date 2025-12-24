@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cây Thông Noel 3D - Merry Christmas</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #02050a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            user-select: none;
+            z-index: 1;
+            animation: fall linear infinite;
+            transform-style: preserve-3d;
+            transform: perspective(200) translateZ(100);
+        }
+         @keyframes fall {
+            to { transform: translateY(105vh); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="treeCanvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('treeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    let particles = [];
+    const particleCount = 1200;
+    let rotation = 0;
+    let textGlow = 0; // Biến tạo hiệu ứng nhấp nháy cho chữ
+
+    function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        particles = [];
+        
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                y: Math.random() * 360 - 180, 
+                radius: Math.random() * 1.8 + 0.3,
+                color: `hsla(${Math.random() * 50 + 80}, 80%, 60%, ${Math.random() * 0.8 + 0.2})`,
+                angle: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(2, 5, 10, 0.15)';
+        ctx.fillRect(0, 0, width, height);
+
+        const centerX = width / 2;
+        const centerY = height / 2; 
+
+        // 1. VẼ CÁC ĐỐM SÁNG (CÂY THÔNG)
+        particles.forEach(p => {
+            let ratio = (p.y + 180) / 360; 
+            let radiusAtY = ratio * 160; 
+
+            let x = Math.cos(p.angle + rotation) * radiusAtY;
+            let z = Math.sin(p.angle + rotation) * radiusAtY;
+
+            let perspective = 400 / (400 + z);
+            let finalX = centerX + x * perspective;
+            let finalY = centerY + p.y * perspective;
+
+            ctx.beginPath();
+            ctx.arc(finalX, finalY, p.radius * perspective, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+        });
+
+        // 2. VẼ NGÔI SAO TRÊN ĐỈNH
+        const starY = centerY - 190;
+        ctx.save();
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = "#fff700";
+        ctx.fillStyle = "#fff700";
+        ctx.beginPath();
+        ctx.arc(centerX, starY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. VẼ DÒNG CHỮ "CHÚC MỪNG GIÁNG SINH"
+      
+        let glowAmount = Math.abs(Math.sin(textGlow)) * 15 + 5; // Dao động độ sáng
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "bold 35px 'Segoe UI', Arial, sans-serif";
+        
+        // Hiệu ứng bóng đổ phát sáng cho chữ
+        ctx.shadowBlur = glowAmount;
+        ctx.shadowColor = "rgba(255, 255, 255, 0.8)";
+        ctx.fillStyle = "#ffffff";
+        
+        // Vị trí chữ nằm dưới gốc cây thông (centerY + 240)
+        ctx.fillText("CHÚC BÉ GIÁNG SINH VUI VẺ", centerX, centerY + 240);
+        ctx.restore();
+
+        rotation += 0.001; 
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    draw();
+</script>
+ <script>
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.innerHTML = '❄';
+            snowflake.classList.add('snowflake');
+            
+            // Random vị trí và kích thước
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            snowflake.style.opacity = Math.random();
+            snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            
+            document.body.appendChild(snowflake);
+            
+            // Xóa tuyết sau khi rơi xong để tránh nặng máy
+            setTimeout(() => {
+                snowflake.remove();
+            }, 5000);
+        }
+
+        setInterval(createSnowflake, 100);
+    </script>
+
+</body>
+</html>
